@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda de Perfumes Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg,#ff9a9e,#fad0c4); }
+    header { text-align:center; padding:20px; color:white; }
+
+    .top-bar {
+      display:flex; justify-content:space-between; padding:10px 20px;
+      background: rgba(0,0,0,0.2); color:white;
+    }
+
+    input { padding:8px; border-radius:8px; border:none; }
+
+    .container {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:20px; padding:20px;
+    }
+
+    .card {
+      background:white; border-radius:15px; padding:15px; text-align:center;
+      box-shadow:0 5px 15px rgba(0,0,0,0.2); transition:0.3s;
+    }
+    .card:hover { transform:scale(1.05); }
+
+    img { width:100%; height:200px; object-fit:cover; border-radius:10px; }
+    .price { color:#e91e63; font-weight:bold; }
+
+    button {
+      margin-top:5px; padding:8px; border:none; border-radius:8px;
+      background:#e91e63; color:white; cursor:pointer;
+    }
+
+    .remove { background:#555; }
+
+    #cart {
+      position:fixed; right:10px; top:80px;
+      background:white; padding:15px; border-radius:10px; width:220px;
+      box-shadow:0 0 10px rgba(0,0,0,0.3);
+    }
+
+    footer { text-align:center; padding:15px; color:white; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🛒 Tienda de Perfumes PRO</h1>
+</header>
+
+<div class="top-bar">
+  <input type="text" id="search" placeholder="Buscar perfume..." onkeyup="buscar()">
+  <div>Total: <span id="total">0</span>$</div>
+</div>
+
+<div id="cart">
+  <h3>Carrito</h3>
+  <ul id="lista"></ul>
+  <button onclick="vaciar()" class="remove">Vaciar</button>
+  <button onclick="pagar()">Pagar</button>
+</div>
+
+<div class="container" id="productos">
+
+  <div class="card" data-name="rose">
+    <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad">
+    <h2>Rose Elegance</h2>
+    <p class="price">25$</p>
+    <button onclick="agregar('Rose',25)">Agregar</button>
+  </div>
+
+  <div class="card" data-name="night">
+    <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de">
+    <h2>Night Intense</h2>
+    <p class="price">30$</p>
+    <button onclick="agregar('Night',30)">Agregar</button>
+  </div>
+
+  <div class="card" data-name="ocean">
+    <img src="https://images.unsplash.com/photo-1600180758890-6b94519a8ba3">
+    <h2>Fresh Ocean</h2>
+    <p class="price">20$</p>
+    <button onclick="agregar('Ocean',20)">Agregar</button>
+  </div>
+
+  <div class="card" data-name="luxury">
+    <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f">
+    <h2>Golden Luxury</h2>
+    <p class="price">40$</p>
+    <button onclick="agregar('Luxury',40)">Agregar</button>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 Tienda PRO</p>
+</footer>
+
+<script>
+let total = 0;
+let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+function guardar() {
+  localStorage.setItem('carrito', JSON.stringify(carrito));
+}
+
+function render() {
+  let lista = document.getElementById('lista');
+  lista.innerHTML = '';
+  total = 0;
+
+  carrito.forEach((item, index) => {
+    total += item.precio;
+
+    let li = document.createElement('li');
+    li.innerHTML = item.nombre + ' $' + item.precio +
+      ` <button class="remove" onclick="eliminar(${index})">X</button>`;
+
+    lista.appendChild(li);
+  });
+
+  document.getElementById('total').innerText = total;
+}
+
+function agregar(nombre, precio) {
+  carrito.push({nombre, precio});
+  guardar();
+  render();
+}
+
+function eliminar(index) {
+  carrito.splice(index, 1);
+  guardar();
+  render();
+}
+
+function vaciar() {
+  carrito = [];
+  guardar();
+  render();
+}
+
+function pagar() {
+  if (carrito.length === 0) {
+    alert('El carrito está vacío');
+    return;
+  }
+
+  alert('Pago realizado con éxito 🧾');
+  vaciar();
+}
+
+function buscar() {
+  let input = document.getElementById('search').value.toLowerCase();
+  let cards = document.querySelectorAll('.card');
+
+  cards.forEach(card => {
+    let name = card.dataset.name;
+    card.style.display = name.includes(input) ? 'block' : 'none';
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
